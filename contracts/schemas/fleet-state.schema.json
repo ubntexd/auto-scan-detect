@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "autoscan://contracts/fleet-state/1.0.0",
+  "title": "État de la flotte (contrat du tableau de bord)",
+  "description": "Produit par le CI, consommé en lecture seule par le tableau de bord. Aucun agent n'écrit ce fichier directement.",
+  "type": "object",
+  "required": ["genere_le", "tour", "version_contrats", "modules", "exigences"],
+  "properties": {
+    "genere_le": { "type": "string", "format": "date-time" },
+    "tour": { "type": "integer" },
+    "version_contrats": { "type": "string" },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "couche", "statut", "portes", "exigences_assignees", "exigences_couvertes"],
+        "properties": {
+          "id": { "type": "string" },
+          "couche": { "type": "integer", "minimum": 0, "maximum": 4 },
+          "statut": { "enum": ["A_FAIRE", "EN_COURS", "EN_AUDIT", "ACCEPTE", "BLOQUE"] },
+          "motif_blocage": { "type": ["string", "null"] },
+          "portes": {
+            "type": "object",
+            "properties": {
+              "N0": { "enum": ["PASS", "FAIL", "SKIP"] }, "N1": { "enum": ["PASS", "FAIL", "SKIP"] },
+              "N2": { "enum": ["PASS", "FAIL", "SKIP"] }, "N3": { "enum": ["PASS", "FAIL", "SKIP"] }
+            }
+          },
+          "audits": {
+            "type": "object",
+            "properties": {
+              "correction": { "enum": ["OK", "REJET", "NA"] },
+              "tracabilite": { "enum": ["OK", "REJET", "NA"] },
+              "adversarial": { "enum": ["OK", "REJET", "NA"] }
+            }
+          },
+          "score_mutation_pct": { "type": ["number", "null"] },
+          "mutations_survivantes": { "type": "integer", "default": 0 },
+          "tours_audit_a_vide": { "type": "integer", "default": 0 },
+          "tours_pr": { "type": "integer", "default": 0, "description": "Plafond 3 (règle de coûts)" },
+          "exigences_assignees": { "type": "array", "items": { "type": "string", "pattern": "^EXG-[A-Z]+-[0-9]{3}$" } },
+          "exigences_couvertes": { "type": "array", "items": { "type": "string", "pattern": "^EXG-[A-Z]+-[0-9]{3}$" } }
+        }
+      }
+    },
+    "exigences": {
+      "type": "object",
+      "required": ["total", "couvertes"],
+      "properties": { "total": { "type": "integer" }, "couvertes": { "type": "integer" } }
+    },
+    "decisions_en_attente": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["titre", "decideur", "gravite"],
+        "properties": {
+          "titre": { "type": "string" },
+          "decideur": { "type": "string" },
+          "gravite": { "enum": ["BLOQUANT", "EN_ATTENTE", "PREPARE", "EXTERNE"] },
+          "detail": { "type": "string" }
+        }
+      }
+    }
+  }
+}

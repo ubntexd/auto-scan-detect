@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "autoscan://contracts/enums/1.0.0",
+  "title": "Énumérations AUTO-SCAN DETECT",
+  "description": "Source unique des énumérations. Toute valeur hors de ces listes est une erreur de contrat. Les catégories véhicule seront verrouillées sur l'API ROHAN-Wash (EXG-INT-003).",
+  "$defs": {
+    "Modalite": { "enum": ["DIFFUSE_POLARISEE", "RASANTE_GAUCHE", "RASANTE_DROITE", "STRUCTUREE_H", "STRUCTUREE_V", "CONTEXTE"] },
+    "ModuleOptique": { "enum": ["PRINCIPAL_23MM", "TELE_70MM", "ULTRA_GRAND_ANGLE_14MM"] },
+    "TypeScan": { "enum": ["AVANT", "APRES"] },
+    "StatutVue": { "enum": ["VALIDE", "ACCEPTABLE_AVEC_RESERVE", "INVALIDE", "A_REPRENDRE"], "description": "EXG-QLT-010" },
+    "ClasseAnomalie": { "enum": ["SALISSURE_ETENDUE", "SALISSURE_LOCALISEE", "TRACE_EAU", "TACHE", "REFLET", "OMBRE", "MARQUAGE_COMMERCIAL", "RAYURE", "ERAFLURE", "BOSSE", "FISSURE", "PIECE_MANQUANTE", "ELEMENT_DEPLACE", "DIFFERENCE_NON_CLASSEE", "ZONE_NON_EXPLOITABLE"], "description": "§27.1 — REFLET, OMBRE, MARQUAGE_COMMERCIAL sont des classes de rejet à part entière (EXG-IA-020)" },
+    "StatutAnomalie": { "enum": ["DETECTED", "LOW_CONFIDENCE", "TO_REVIEW", "CONFIRMED", "REJECTED", "PRE_EXISTING", "POSSIBLE_NEW_DAMAGE", "PERSISTENT_DIRT", "NON_EXPLOITABLE", "CLOSED"], "description": "§27.3" },
+    "Verdict": { "enum": ["CONFORME", "A_VERIFIER", "NOUVEAU_LAVAGE_RECOMMANDE", "DEFAUT_PREEXISTANT", "DIFFERENCE_APRES_LAVAGE", "ANALYSE_IMPOSSIBLE", "DOSSIER_INCOMPLET"], "description": "§29" },
+    "EtatPortique": { "enum": ["OFFLINE", "STARTING", "SELF_TEST", "READY", "VEHICLE_APPROACH", "POSITIONING", "POSITION_CHECK", "STABILITY_CHECK", "SCANNING_SWEEP", "SWEEP_PROCESSING", "SCANNING_TARGET", "SCAN_COMPLETE", "BEFORE_PROCESSING", "WASH_AUTHORIZED", "REPOSITION", "RETRY", "DEGRADED", "MAINTENANCE", "FAULT", "EMERGENCY_STOP"], "description": "§20.1 — automate du portique (EXG-CYC-004)" },
+    "EtatDossier": { "enum": ["OUVERT", "AVANT_EN_COURS", "WAITING_AFTER", "AFTER_PROCESSING", "COMPARING", "REPORT_READY", "CLOS_INCOMPLET"], "description": "§20.1 + EXG-CYC-004 — automate du dossier, distinct du portique" },
+    "PolitiqueDefaillance": { "enum": ["BLOCK", "DEGRADED", "BYPASS"], "description": "§22.1 INSPECTION_FAILURE_POLICY" },
+    "CategorieVehicule": { "enum": ["BERLINE_CITADINE", "SUV_4X4", "UTILITAIRE_LEGER", "TAXI_VTC", "MINIBUS", "DEUX_TROIS_ROUES"], "description": "§6.3 — À VERROUILLER sur l'énumération réelle de l'API ROHAN-Wash avant la vague d'intégration (EXG-INT-003)" },
+    "FaceVehicule": { "enum": ["AVANT", "ARRIERE", "FLANC_GAUCHE", "FLANC_DROIT", "SURFACES_HAUTES"], "description": "EXG-GEN-005" }
+  }
+}

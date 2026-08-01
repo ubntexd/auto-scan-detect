@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "autoscan://contracts/verdict/1.0.0",
+  "title": "Verdict",
+  "description": "Verdict §29 — produit par des règles explicites versionnées, jamais apprises (EXG-IA-041, EXG-IA-042).",
+  "type": "object",
+  "required": ["id", "passage_id", "verdict", "version_regles", "recalage_par_face", "date"],
+  "properties": {
+    "id": { "type": "string" },
+    "passage_id": { "type": "string" },
+    "verdict": { "$ref": "autoscan://contracts/enums/1.0.0#/$defs/Verdict" },
+    "version_regles": { "type": "string" },
+    "date": { "type": "string", "format": "date-time" },
+    "recalage_par_face": {
+      "type": "object",
+      "description": "Score de qualité de recalage par face (EXG-IA-032) ; sous le seuil → face NON_COMPARABLE (EXG-IA-033)",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["score", "comparable"],
+        "properties": { "score": { "type": "number" }, "comparable": { "type": "boolean" } }
+      }
+    },
+    "suspendu": { "type": "boolean", "default": false, "description": "EXG-GEN-011" },
+    "revue_humaine_requise": { "type": "boolean", "description": "Obligatoire pour DIFFERENCE_APRES_LAVAGE (EXG-IA-040)" },
+    "justification": { "type": "string" }
+  }
+}

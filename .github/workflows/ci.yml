@@ -1,0 +1,53 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dépendances de test
+        run: pip install --quiet pytest jsonschema
+      - name: Contrats — validation des schémas
+        run: |
+          python - <<'PY'
+          import json, glob, sys
+          from jsonschema import Draft202012Validator
+          errs = 0
+          for path in sorted(glob.glob("contracts/schemas/*.schema.json")):
+              with open(path, encoding="utf-8") as f:
+                  schema = json.load(f)
+              try:
+                  Draft202012Validator.check_schema(schema)
+                  print(f"OK   {path}")
+              except Exception as e:
+                  print(f"FAIL {path}: {e}"); errs += 1
+          sys.exit(1 if errs else 0)
+          PY
+      - name: N0 — tests unitaires par module
+        run: |
+          set -e
+          found=0
+          for d in modules/*/tests dashboard/tests; do
+            if [ -d "$d" ]; then
+              found=1
+              echo "=== $d ==="
+              (cd "$(dirname "$d")" && python -m pytest tests -q)
+            fi
+          done
+          [ "$found" = "1" ] || echo "Aucun module avec tests — squelette, rien à exécuter."
+      - name: Couverture des exigences (extraction @exigence)
+        run: |
+          grep -rhoE 'EXG-[A-Z]+-[0-9]{3}' modules/*/tests 2>/dev/null | sort -u > exigences_couvertes.txt || true
+          echo "Exigences couvertes par un test nommé : $(wc -l < exigences_couvertes.txt)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exigences-couvertes
+          path: exigences_couvertes.txt
+          if-no-files-found: ignore
