@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deflectometry"
+version = "0.1.0"
+description = "AUTO-SCAN DETECT — reconstruction déflectométrique phase→pente→courbure et détection de bosses (§16.5)"
+requires-python = ">=3.12"
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+markers = [
+    "exigence(id): lie le test à une exigence du CDC (ex. EXG-ECL-021)",
+]
