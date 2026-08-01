@@ -15,3 +15,16 @@ Règles :
   la couverture et génère `fleet-state.json` (contrat :
   `contracts/schemas/fleet-state.schema.json`) ;
 - un test N0–N3 qui exige GPU/portique/réseau est un bug de conception.
+
+## Garde-fou de chemin (compense le retrait de la revue GitHub)
+
+Aucun compte tiers ne pouvant approuver les PR (compte unique), l'exigence
+« 1 approbation » a été retirée de la protection de branche. En
+compensation, le CI applique mécaniquement deux règles avant `gates` :
+
+- une PR qui touche `contracts/`, `fixtures/` ou `.github/` doit venir
+  d'une branche `gardien/*` ;
+- une PR qui touche `modules/` ne touche qu'**un seul** module (ou
+  `dashboard/`), jamais deux à la fois.
+
+Le job échoue sinon — c'est le job `path-guard`, requis avant `gates`.
