@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "autoscan://contracts/image/1.0.0",
+  "title": "Image",
+  "description": "Métadonnées d'une image capturée. Couvre EXG-DEV-023, EXG-PHY-012, EXG-PHY-023. L'original est immuable (EXG-BDD-011).",
+  "type": "object",
+  "required": ["id", "scan_id", "device_id", "module", "modalite", "horodatage_utc", "ordre_sequence_id", "exposition", "resolution", "gsd_mm_px", "calibration_id", "fichier", "qualite"],
+  "properties": {
+    "id": { "type": "string", "description": "UUID non séquentiel (EXG-BDD-003)" },
+    "scan_id": { "type": "string" },
+    "device_id": { "type": "string" },
+    "module": { "$ref": "autoscan://contracts/enums/1.0.0#/$defs/ModuleOptique" },
+    "modalite": { "$ref": "autoscan://contracts/enums/1.0.0#/$defs/Modalite" },
+    "index_phase": { "type": ["integer", "null"], "minimum": 0, "maximum": 3, "description": "Déflectométrie uniquement (EXG-ECL-021)" },
+    "horodatage_utc": { "type": "string", "format": "date-time" },
+    "ordre_sequence_id": { "type": "string", "description": "Identifiant de l'ordre serveur (EXG-DEV-023)" },
+    "latence_declenchement_ms": { "type": ["number", "null"], "description": "EXG-DEV-024" },
+    "exposition": {
+      "type": "object",
+      "required": ["temps_pose_s", "iso", "balance_blancs_k", "distance_map_m"],
+      "properties": {
+        "temps_pose_s": { "type": "number" },
+        "iso": { "type": "integer" },
+        "balance_blancs_k": { "type": "integer" },
+        "distance_map_m": { "type": "number", "description": "Mise au point verrouillée (EXG-PHY-015)" }
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "required": ["largeur_px", "hauteur_px", "binned"],
+      "properties": {
+        "largeur_px": { "type": "integer" },
+        "hauteur_px": { "type": "integer" },
+        "binned": { "type": "boolean", "description": "true pour la déflectométrie 4096×3072 (EXG-CYC-013)" }
+      }
+    },
+    "gsd_mm_px": { "type": "number", "description": "GSD réel calculé depuis l'étalonnage (EXG-PHY-012)" },
+    "calibration_id": { "type": "string", "description": "EXG-DEV-019" },
+    "pose_pan_tilt": {
+      "type": ["object", "null"],
+      "properties": { "pan_deg": { "type": "number" }, "tilt_deg": { "type": "number" } },
+      "description": "Vues ciblées uniquement (EXG-DEV-033)"
+    },
+    "fichier": {
+      "type": "object",
+      "required": ["chemin", "sha256", "octets", "mime"],
+      "properties": {
+        "chemin": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$", "description": "Calculée sur le terminal, revérifiée serveur (EXG-INF-017)" },
+        "octets": { "type": "integer" },
+        "mime": { "type": "string" }
+      }
+    },
+    "qualite": {
+      "type": "object",
+      "required": ["statut"],
+      "properties": {
+        "statut": { "$ref": "autoscan://contracts/enums/1.0.0#/$defs/StatutVue" },
+        "controles": { "type": "object", "description": "Valeurs mesurées de chaque contrôle §24.1 (EXG-QLT-012)", "additionalProperties": { "type": ["number", "string", "boolean"] } }
+      }
+    }
+  }
+}

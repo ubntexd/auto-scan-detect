@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "autoscan://contracts/telemetry/1.0.0",
+  "title": "Télémétrie terminal",
+  "description": "EXG-DEV-043.",
+  "type": "object",
+  "required": ["device_id", "horodatage_utc", "temperature_c", "batterie_pct", "en_charge", "stockage_libre_mo", "version_app", "version_firmware"],
+  "properties": {
+    "device_id": { "type": "string" },
+    "horodatage_utc": { "type": "string", "format": "date-time" },
+    "temperature_c": { "type": "number" },
+    "batterie_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+    "en_charge": { "type": "boolean" },
+    "stockage_libre_mo": { "type": "number" },
+    "version_app": { "type": "string" },
+    "version_firmware": { "type": "string" }
+  }
+}

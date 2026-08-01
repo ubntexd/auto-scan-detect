@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "autoscan://contracts/scan/1.0.0",
+  "title": "Scan",
+  "description": "Une séquence d'acquisition complète (avant ou après). Couvre §21, EXG-PHY-040/042/044.",
+  "type": "object",
+  "required": ["id", "passage_id", "type", "position", "stabilite", "images", "statut_completude"],
+  "properties": {
+    "id": { "type": "string" },
+    "passage_id": { "type": "string" },
+    "type": { "$ref": "autoscan://contracts/enums/1.0.0#/$defs/TypeScan" },
+    "position": {
+      "type": "object",
+      "required": ["x_mm", "y_mm", "lacet_deg", "conforme"],
+      "properties": {
+        "x_mm": { "type": "number" },
+        "y_mm": { "type": "number" },
+        "lacet_deg": { "type": "number" },
+        "conforme": { "type": "boolean", "description": "Tolérances EXG-PHY-040 ; false après 2 échecs = marquage EXG-PHY-043" },
+        "essais": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "stabilite": {
+      "type": "object",
+      "required": ["deplacement_px", "conforme"],
+      "properties": {
+        "deplacement_px": { "type": "number", "description": "EXG-PHY-044 : ≤ 2 px au GSD de balayage" },
+        "conforme": { "type": "boolean" }
+      }
+    },
+    "images": { "type": "array", "items": { "type": "string" }, "description": "ids d'Image" },
+    "zones_ciblees": {
+      "type": "array",
+      "maxItems": 12,
+      "description": "EXG-CYC-015 — max 12 [DÉFAUT], triées par suspicion décroissante",
+      "items": {
+        "type": "object",
+        "required": ["rang", "score_suspicion", "device_id", "bbox_balayage"],
+        "properties": {
+          "rang": { "type": "integer", "minimum": 1 },
+          "score_suspicion": { "type": "number", "minimum": 0, "maximum": 1 },
+          "device_id": { "type": "string" },
+          "bbox_balayage": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 },
+          "images_ciblees": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "statut_completude": { "enum": ["COMPLET", "INCOMPLET", "INVALIDE"], "description": "EXG-QLT-011" },
+    "duree_immobilisation_s": { "type": ["number", "null"], "description": "EXG-CYC-019 : ≤ 45 s" }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "autoscan://contracts/anomaly/1.0.0",
+  "title": "Anomalie",
+  "description": "Attributs obligatoires d'une anomalie — EXG-IA-021, EXG-IA-022, EXG-GEN-010.",
+  "type": "object",
+  "required": ["id", "scan_id", "classe", "confiance", "zone_fonctionnelle", "geometrie", "face", "image_source_id", "modalites", "gsd_effectif_mm_px", "explication", "statut"],
+  "properties": {
+    "id": { "type": "string" },
+    "scan_id": { "type": "string" },
+    "classe": { "$ref": "autoscan://contracts/enums/1.0.0#/$defs/ClasseAnomalie" },
+    "confiance": { "type": "number", "minimum": 0, "maximum": 1, "description": "Plafonnée si mono-modalité (EXG-IA-015)" },
+    "zone_fonctionnelle": { "type": "string", "description": "Une des zones EXG-IA-010" },
+    "geometrie": {
+      "type": "object",
+      "required": ["bbox"],
+      "properties": {
+        "bbox": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4, "description": "[x, y, w, h] en pixels image source" },
+        "contour": { "type": ["array", "null"], "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } }
+      }
+    },
+    "face": { "$ref": "autoscan://contracts/enums/1.0.0#/$defs/FaceVehicule" },
+    "image_source_id": { "type": "string" },
+    "image_comparaison_id": { "type": ["string", "null"] },
+    "image_ciblee_id": { "type": ["string", "null"], "description": "Vue téléobjectif si disponible (EXG-IHM-012)" },
+    "modalites": { "type": "array", "minItems": 1, "items": { "$ref": "autoscan://contracts/enums/1.0.0#/$defs/Modalite" } },
+    "gsd_effectif_mm_px": { "type": "number" },
+    "dimension_estimee_mm": { "type": ["number", "null"], "description": "Comparée à la table §10 ; sous le seuil → LOW_CONFIDENCE (EXG-IA-022)" },
+    "explication": { "type": "string", "description": "Explication technique courte (EXG-IA-021)" },
+    "statut": { "$ref": "autoscan://contracts/enums/1.0.0#/$defs/StatutAnomalie" },
+    "revue": {
+      "type": ["object", "null"],
+      "required": ["utilisateur", "date", "motif"],
+      "properties": {
+        "utilisateur": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "motif": { "type": "string" }
+      },
+      "description": "Obligatoire pour CONFIRMED/REJECTED (EXG-IA-026)"
+    },
+    "modele_id": { "type": ["string", "null"], "description": "Version du modèle producteur (EXG-DAT-024)" }
+  }
+}

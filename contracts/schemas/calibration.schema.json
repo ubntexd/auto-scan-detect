@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "autoscan://contracts/calibration/1.0.0",
+  "title": "Étalonnage",
+  "description": "EXG-DEV-010 à EXG-DEV-014. Versionné, daté, signé (EXG-DEV-012).",
+  "type": "object",
+  "required": ["id", "device_id", "module", "date", "intrinseques", "extrinseques", "rms_px"],
+  "properties": {
+    "id": { "type": "string" },
+    "device_id": { "type": "string" },
+    "module": { "$ref": "autoscan://contracts/enums/1.0.0#/$defs/ModuleOptique" },
+    "date": { "type": "string", "format": "date-time" },
+    "intrinseques": {
+      "type": "object",
+      "required": ["fx", "fy", "cx", "cy", "distorsion"],
+      "properties": {
+        "fx": { "type": "number" }, "fy": { "type": "number" },
+        "cx": { "type": "number" }, "cy": { "type": "number" },
+        "distorsion": { "type": "array", "items": { "type": "number" }, "description": "k1,k2,p1,p2,k3" }
+      }
+    },
+    "extrinseques": {
+      "type": "object",
+      "required": ["x_mm", "y_mm", "z_mm", "lacet_deg", "tangage_deg", "roulis_deg"],
+      "properties": {
+        "x_mm": { "type": "number" }, "y_mm": { "type": "number" }, "z_mm": { "type": "number" },
+        "lacet_deg": { "type": "number" }, "tangage_deg": { "type": "number" }, "roulis_deg": { "type": "number" }
+      },
+      "description": "Pose dans R0 (EXG-PHY-002), incertitude ≤ 3 mm / ≤ 0,2° (EXG-DEV-014)"
+    },
+    "rms_px": { "type": "number", "maximum": 0.5, "description": "EXG-DEV-011" },
+    "signature": { "type": ["string", "null"] },
+    "valide_jusqu_au": { "type": ["string", "null"], "format": "date-time", "description": "90 jours [DÉFAUT] (EXG-DEV-018)" }
+  }
+}

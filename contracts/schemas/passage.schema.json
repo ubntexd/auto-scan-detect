@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "autoscan://contracts/passage/1.0.0",
+  "title": "Passage (dossier)",
+  "description": "Le dossier de passage d'un véhicule. Cycle de vie distinct du portique (EXG-CYC-004). Traçabilité EXG-TRC-001.",
+  "type": "object",
+  "required": ["id", "etat", "cree_le", "identification", "politique_defaillance", "versions"],
+  "properties": {
+    "id": { "type": "string" },
+    "etat": { "$ref": "autoscan://contracts/enums/1.0.0#/$defs/EtatDossier" },
+    "cree_le": { "type": "string", "format": "date-time" },
+    "identification": {
+      "type": "object",
+      "properties": {
+        "plaque": { "type": ["string", "null"] },
+        "score_ocr": { "type": ["number", "null"] },
+        "image_plaque_id": { "type": ["string", "null"], "description": "EXG-IDF-002" },
+        "score_association": { "type": ["number", "null"], "description": "EXG-IDF-012" },
+        "identification_faible": { "type": "boolean", "default": false, "description": "EXG-IDF-021" },
+        "correlation_rohan_wash": { "type": ["string", "null"], "description": "EXG-INT-002" },
+        "categorie": { "$ref": "autoscan://contracts/enums/1.0.0#/$defs/CategorieVehicule" }
+      }
+    },
+    "scan_avant_id": { "type": ["string", "null"] },
+    "scan_apres_id": { "type": ["string", "null"] },
+    "anomalies": { "type": "array", "items": { "type": "string" } },
+    "verdict_id": { "type": ["string", "null"] },
+    "politique_defaillance": { "$ref": "autoscan://contracts/enums/1.0.0#/$defs/PolitiqueDefaillance" },
+    "modes_degrades": { "type": "array", "items": { "type": "string" }, "description": "Déclaration explicite EXG-CYC-030, avec classes non couvertes" },
+    "versions": {
+      "type": "object",
+      "required": ["contrats", "regles_verdict"],
+      "properties": {
+        "contrats": { "type": "string" },
+        "regles_verdict": { "type": "string" },
+        "modeles": { "type": "object", "additionalProperties": { "type": "string" } },
+        "firmware": { "type": "object", "additionalProperties": { "type": "string" }, "description": "EXG-DEV-003" },
+        "calibration_id": { "type": ["string", "null"], "description": "EXG-DEV-019" }
+      }
+    },
+    "sceau": {
+      "type": ["object", "null"],
+      "properties": {
+        "empreinte_dossier_sha256": { "type": "string", "description": "Chaînage EXG-TRC-003" },
+        "journal_audit_ref": { "type": "string", "description": "EXG-TRC-004" }
+      }
+    }
+  }
+}
