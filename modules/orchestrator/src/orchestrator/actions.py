@@ -172,9 +172,14 @@ class EmettreVerdict(Action):
 
 
 @dataclass(frozen=True)
-class DeclarerVerdictSuspendu(Action):
-    """EXG-GEN-011 — données insuffisantes : verdict suspendu, jamais affirmatif."""
+class EmettreVerdictSuspendu(Action):
+    """EXG-GEN-011 / EXG-CYC-031 — données insuffisantes ou dossier
+    incomplet : verdict suspendu, jamais affirmatif.
 
+    `motif` : SCORE_RECALAGE_INSUFFISANT | DOSSIER_INCOMPLET.
+    """
+
+    motif: str
     mention: str = "A_VERIFIER"
 
 

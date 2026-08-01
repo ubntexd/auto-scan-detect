@@ -88,6 +88,9 @@ TABLE_MATRICE = [
      {act.ReprendreScanApres, act.GuidageConducteur}),
     ("P28_emergency_rearmement", "P", P.EMERGENCY_STOP, E.REARMEMENT_MANUEL,
      {"acquittement_operateur": True}, P.SELF_TEST, {act.LancerAutotestComplet}),
+    # Amendement SA-1 (audit tour 2) : sortie de l'impasse DEGRADED
+    ("P29_degraded_vehicule_sorti_SA1", "P", P.DEGRADED, E.VEHICULE_SORTI, {},
+     P.READY, {act.LibererPortique}),
     # --- automate dossier ---
     ("D01_ouvert_scan_avant", "D", D.OUVERT, E.SCAN_AVANT, {},
      D.AVANT_EN_COURS, {act.LancerAnalyseIA}),
@@ -101,11 +104,16 @@ TABLE_MATRICE = [
     ("D05_after_analyse_terminee", "D", D.AFTER_PROCESSING, E.ANALYSE_TERMINEE, {},
      D.COMPARING, {act.Recaler}),
     ("D06_comparing_score_ok", "D", D.COMPARING, E.COMPARAISON_TERMINEE,
-     {"score_recalage_suffisant": True}, D.REPORT_READY,
+     {"score_recalage_suffisant": True, "dossier_complet": True}, D.REPORT_READY,
      {act.EmettreVerdict, act.GenererRapport}),
     ("D07_comparing_score_insuffisant", "D", D.COMPARING, E.COMPARAISON_TERMINEE,
      {"score_recalage_suffisant": False}, D.REPORT_READY,
-     {act.DeclarerVerdictSuspendu, act.GenererRapport}),
+     {act.EmettreVerdictSuspendu, act.GenererRapport}),
+    # Audit tour 2 : dossier marqué incomplet -> verdict suspendu même si le
+    # score de recalage est bon
+    ("D08_comparing_dossier_incomplet", "D", D.COMPARING, E.COMPARAISON_TERMINEE,
+     {"score_recalage_suffisant": True, "dossier_complet": False}, D.REPORT_READY,
+     {act.EmettreVerdictSuspendu, act.GenererRapport}),
 ]
 
 IDS = [ligne[0] for ligne in TABLE_MATRICE]
@@ -181,10 +189,18 @@ def test_arret_urgence_depuis_tout_etat(etat):
     assert act.CouperMateriel() in transition.actions
 
 
+ETATS_AVEC_MAINTENANCE = [
+    e for e in EtatPortique if e not in (P.EMERGENCY_STOP, P.OFFLINE)
+]
+
+
 @pytest.mark.exigence("EXG-CYC-002")
-@pytest.mark.parametrize("etat", list(EtatPortique), ids=[e.value for e in EtatPortique])
+@pytest.mark.parametrize(
+    "etat", ETATS_AVEC_MAINTENANCE, ids=[e.value for e in ETATS_AVEC_MAINTENANCE]
+)
 def test_maintenance_depuis_tout_etat_sans_cycle_actif(etat):
-    """« tout état | demande_maintenance | aucun cycle actif | MAINTENANCE »."""
+    """« tout état | demande_maintenance | aucun cycle actif | MAINTENANCE » —
+    Q5 DÉCIDÉ (audit tour 2) : sauf EMERGENCY_STOP et OFFLINE."""
     transition = step_portique(
         etat, E.DEMANDE_MAINTENANCE, Gardes(horodatage=H, aucun_cycle_actif=True)
     )

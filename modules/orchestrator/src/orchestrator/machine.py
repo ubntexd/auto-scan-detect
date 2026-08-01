@@ -241,6 +241,11 @@ _REGLES_PORTIQUE: dict[tuple[EtatPortique, Evenement], tuple[Ligne, ...]] = {
         # dossier -> WAITING_AFTER côté DossierMachine
         Ligne("—", None, _P.READY, _fixe(act.LibererPortique())),
     ),
+    # Amendement SA-1 (audit tour 2, cf. QUESTIONS.md) : sortie de l'impasse
+    # DEGRADED après un lavage autorisé en politique DEGRADED/BYPASS.
+    (_P.DEGRADED, _E.VEHICULE_SORTI): (
+        Ligne("—", None, _P.READY, _fixe(act.LibererPortique())),
+    ),
     # Ligne mixte « (dossier) WAITING_AFTER | retour_identifie | dossier avant
     # trouvé | POSITIONING (portique) » : côté portique le retour est reçu en
     # READY (cf. QUESTIONS.md Q2).
@@ -264,18 +269,23 @@ _REGLES_PORTIQUE: dict[tuple[EtatPortique, Evenement], tuple[Ligne, ...]] = {
 
 # « tout état | arret_urgence | — | EMERGENCY_STOP | coupure matérielle »
 # « tout état | demande_maintenance | aucun cycle actif | MAINTENANCE | — »
+# Q5 DÉCIDÉ (audit tour 2) : demande_maintenance est INTERDITE depuis
+# EMERGENCY_STOP (le réarmement acquitté DOIT précéder — EXG-SEC-004) et
+# depuis OFFLINE (système hors tension).
+_SANS_MAINTENANCE = frozenset({_P.EMERGENCY_STOP, _P.OFFLINE})
 for _etat in EtatPortique:
     _REGLES_PORTIQUE[(_etat, _E.ARRET_URGENCE)] = (
         Ligne("—", None, _P.EMERGENCY_STOP, _fixe(act.CouperMateriel())),
     )
-    _REGLES_PORTIQUE[(_etat, _E.DEMANDE_MAINTENANCE)] = (
-        Ligne(
-            "aucun cycle actif",
-            lambda g: g.aucun_cycle_actif,
-            _P.MAINTENANCE,
-            _rien,
-        ),
-    )
+    if _etat not in _SANS_MAINTENANCE:
+        _REGLES_PORTIQUE[(_etat, _E.DEMANDE_MAINTENANCE)] = (
+            Ligne(
+                "aucun cycle actif",
+                lambda g: g.aucun_cycle_actif,
+                _P.MAINTENANCE,
+                _rien,
+            ),
+        )
 
 # ---------------------------------------------------------------------------
 # Matrice du dossier (états EtatDossier — automate distinct, EXG-CYC-004)
@@ -314,20 +324,31 @@ _REGLES_DOSSIER: dict[tuple[EtatDossier, Evenement], tuple[Ligne, ...]] = {
     ),
     (_D.COMPARING, _E.COMPARAISON_TERMINEE): (
         Ligne(
-            "score recalage ≥ seuil",
-            lambda g: g.score_recalage_suffisant,
-            _D.REPORT_READY,
-            _fixe(act.EmettreVerdict(), act.GenererRapport()),
-        ),
-        Ligne(
             "score recalage < seuil",
             lambda g: not g.score_recalage_suffisant,
             _D.REPORT_READY,
             # EXG-GEN-011 : verdict suspendu, jamais affirmatif
             _fixe(
-                act.DeclarerVerdictSuspendu(mention="A_VERIFIER"),
+                act.EmettreVerdictSuspendu(motif="SCORE_RECALAGE_INSUFFISANT"),
                 act.GenererRapport(),
             ),
+        ),
+        Ligne(
+            "score ≥ seuil mais dossier incomplet",
+            lambda g: g.score_recalage_suffisant and not g.dossier_complet,
+            _D.REPORT_READY,
+            # EXG-CYC-031 : un dossier marqué incomplet ne produit JAMAIS
+            # un verdict affirmatif (audit tour 2)
+            _fixe(
+                act.EmettreVerdictSuspendu(motif="DOSSIER_INCOMPLET"),
+                act.GenererRapport(),
+            ),
+        ),
+        Ligne(
+            "score recalage ≥ seuil et dossier complet",
+            lambda g: g.score_recalage_suffisant and g.dossier_complet,
+            _D.REPORT_READY,
+            _fixe(act.EmettreVerdict(), act.GenererRapport()),
         ),
     ),
 }
@@ -387,6 +408,8 @@ def step_portique(
     """Fonction de transition pure de l'automate du portique."""
     if not isinstance(etat, EtatPortique):
         raise TypeError(f"état portique attendu, reçu {etat!r}")
+    if not isinstance(evenement, Evenement):
+        raise TypeError(f"événement attendu (Evenement), reçu {evenement!r}")
     return _step("PORTIQUE", _REGLES_PORTIQUE, etat, evenement, gardes)
 
 
@@ -396,6 +419,8 @@ def step_dossier(
     """Fonction de transition pure de l'automate du dossier."""
     if not isinstance(etat, EtatDossier):
         raise TypeError(f"état dossier attendu, reçu {etat!r}")
+    if not isinstance(evenement, Evenement):
+        raise TypeError(f"événement attendu (Evenement), reçu {evenement!r}")
     return _step("DOSSIER", _REGLES_DOSSIER, etat, evenement, gardes)
 
 

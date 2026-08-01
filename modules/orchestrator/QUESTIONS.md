@@ -53,12 +53,12 @@ du CDC (antérieure à l'ajout de `CLOS_INCOMPLET` au contrat ?).
 
 ## Q5 — `tout état | demande_maintenance` inclut-il `EMERGENCY_STOP` et `OFFLINE` ?
 
-Lecture littérale retenue : oui (garde `aucun cycle actif` fournie par
-l'appelant). Cela permet `EMERGENCY_STOP --demande_maintenance--> MAINTENANCE`
-sans passer par le réarmement `EMERGENCY_STOP → SELF_TEST`. Le réarmement
-reste la seule voie de **retour en service** ; la maintenance n'y déroge pas.
-**Question** : faut-il exclure `EMERGENCY_STOP` (réarmement d'abord) et
-`OFFLINE` (système hors tension) de « tout état » ?
+**DÉCIDÉ (gardien, audit tour 1 → corrections tour 2)** :
+`demande_maintenance` est **INTERDITE** depuis `EMERGENCY_STOP` (le
+réarmement acquitté DOIT précéder — EXG-SEC-004) et depuis `OFFLINE`
+(système hors tension). « Tout état » = les 18 autres états. Implémenté
+(`_SANS_MAINTENANCE` dans machine.py) et testé (transition interdite depuis
+ces deux états + énumération exhaustive ajustée).
 
 ## Q6 — Gardes descriptives non bloquantes
 
@@ -67,7 +67,11 @@ pour `pose_conforme`, « EXG-PHY-044 » pour `stable`, « EXG-QLT-* » pour
 `qualite_conforme`, « liste vide » pour `aucune_zone`, « sous-système …»
 pour les trois issues d'autotest) sont considérées comme évaluées par
 l'appelant AVANT le choix de l'événement : l'événement porte le résultat de
-la garde. Les gardes réellement discriminantes (compteurs d'essais,
+la garde. **Confirmé par arbitrage du gardien (audit tour 1)** : les champs
+`tous_sous_systemes_nominaux` et `sous_systeme_critique_ko`, déclarés dans
+`Gardes` mais jamais lus (gardes mortes), ont été **supprimés** au tour 2 —
+les issues d'autotest sont entièrement portées par les événements
+`autotest_ok` / `autotest_partiel` / `autotest_ko`. Les gardes réellement discriminantes (compteurs d'essais,
 conditions EXG-CYC-020, politique, acquittement, délai, score de recalage,
 cycle actif, unicité du véhicule, dossier trouvé) sont, elles, passées dans
 `Gardes` et vérifiées ; une garde non satisfaite sans ligne alternative lève
@@ -79,7 +83,27 @@ La matrice §20.2 ne définit **aucune sortie nominale** pour ces états (seuls
 `arret_urgence` et `demande_maintenance` s'y appliquent via « tout état »).
 Choix retenu : ne rien inventer (MISSION §6 : ne pas « simplifier » ni
 étendre la matrice) ; tout autre événement y lève `TransitionInterdite`.
-**Question** : quelles lignes de reprise (ex. `REPOSITION --arret_detecte-->
-POSITION_CHECK`, `RETRY --reprise--> SCANNING_SWEEP`, `FAULT/DEGRADED
---reparation--> SELF_TEST`, `MAINTENANCE --fin_maintenance--> SELF_TEST`)
-seront ajoutées en vague 2 ?
+**Exception décidée : voir SA-1 ci-dessous pour `DEGRADED`.**
+**Question (reste ouverte pour la vague 2)** : quelles lignes de reprise
+(ex. `REPOSITION --arret_detecte--> POSITION_CHECK`, `RETRY --reprise-->
+SCANNING_SWEEP`, `FAULT --reparation--> SELF_TEST`, `MAINTENANCE
+--fin_maintenance--> SELF_TEST`) seront ajoutées ?
+
+## SA-1 — Amendement de spec : sortie de l'impasse `DEGRADED` (DÉCIDÉ)
+
+**DÉCIDÉ (gardien, audit tour 1 → corrections tour 2)** : la transition
+`DEGRADED --vehicule_sorti--> READY` (action `LibererPortique`) est ajoutée
+à la matrice pour que les politiques `DEGRADED`/`BYPASS` soient exploitables
+(après `BEFORE_PROCESSING --analyse_terminee [conditions non réunies]-->
+DEGRADED`, le véhicule autorisé au lavage sort et le portique doit pouvoir
+reprendre du service). **À refléter dans le CDC (§20.2) en vague 2.**
+
+## Amendements de l'audit tour 2 (rappel)
+
+- Validation de type de l'événement dans `step_portique`/`step_dossier`
+  (`TypeError` contrôlé, symétrique à la validation d'état).
+- `Gardes.horodatage` est **obligatoire** (plus de défaut epoch silencieux).
+- Nouvelle garde `Gardes.dossier_complet` : en `COMPARING`, un dossier
+  marqué incomplet produit `EmettreVerdictSuspendu(motif="DOSSIER_INCOMPLET")`
+  même si le score de recalage est suffisant — jamais `EmettreVerdict`
+  affirmatif (EXG-CYC-031, EXG-GEN-011).

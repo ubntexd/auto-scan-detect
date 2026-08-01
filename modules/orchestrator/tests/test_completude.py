@@ -25,6 +25,8 @@ H = "2026-08-01T12:00:00Z"
 _VARIANTES = [
     Gardes(horodatage=H),
     Gardes(horodatage=H, score_recalage_suffisant=False),
+    Gardes(horodatage=H, dossier_complet=False),
+    Gardes(horodatage=H, score_recalage_suffisant=False, dossier_complet=False),
     Gardes(horodatage=H, delai_apres_timeout_depasse=True),
 ]
 
@@ -74,6 +76,32 @@ def test_scan_complete_sur_qualite_insuffisante_est_marque_incomplet():
     )
     assert transition.etat_suivant is P.SCAN_COMPLETE
     assert act.MarquerDossierIncomplet() in transition.actions
+
+
+@pytest.mark.exigence("EXG-CYC-031")
+def test_verdict_affirmatif_seulement_si_dossier_complet():
+    """Audit tour 2 : aucun chemin du dossier ne produit EmettreVerdict
+    (affirmatif) quand `dossier_complet=False` — le trou incomplet →
+    COMPARING → REPORT_READY affirmatif est fermé."""
+    for (etat, evenement) in PAIRES_LEGALES_DOSSIER:
+        for gardes in _VARIANTES:
+            if gardes.dossier_complet:
+                continue
+            try:
+                transition = step_dossier(etat, evenement, gardes)
+            except Exception:
+                continue
+            types = {type(a) for a in transition.actions}
+            assert act.EmettreVerdict not in types, (
+                f"verdict affirmatif sur dossier incomplet : {etat} --{evenement}-->"
+            )
+    # et le chemin suspendu existe bien
+    transition = step_dossier(
+        D.COMPARING,
+        E.COMPARAISON_TERMINEE,
+        Gardes(horodatage=H, dossier_complet=False),
+    )
+    assert any(isinstance(a, act.EmettreVerdictSuspendu) for a in transition.actions)
 
 
 @pytest.mark.exigence("EXG-CYC-031")

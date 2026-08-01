@@ -15,15 +15,16 @@ from .enums import PolitiqueDefaillance
 class Gardes:
     """Photographie des conditions au moment de l'événement.
 
-    `horodatage` est fourni par l'appelant (EXG-CYC-002) et reporté tel quel
-    dans l'enregistrement de transition.
+    `horodatage` est fourni par l'appelant (EXG-CYC-002), reporté tel quel
+    dans l'enregistrement de transition, et OBLIGATOIRE (pas de défaut
+    silencieux — audit tour 2).
+
+    Les issues d'autotest (nominal / non critique KO / critique KO) sont
+    portées par l'événement lui-même (autotest_ok/partiel/ko, cf.
+    QUESTIONS.md Q6) : aucune garde d'autotest ici.
     """
 
-    horodatage: str = "1970-01-01T00:00:00Z"
-
-    # autotest
-    tous_sous_systemes_nominaux: bool = True
-    sous_systeme_critique_ko: bool = False
+    horodatage: str
 
     # entrée de cycle
     aucun_cycle_en_cours: bool = True
@@ -53,8 +54,9 @@ class Gardes:
     dossier_avant_trouve: bool = True
     delai_apres_timeout_depasse: bool = True
 
-    # comparaison
+    # comparaison / complétude du pipeline (EXG-CYC-031, EXG-GEN-011)
     score_recalage_suffisant: bool = True
+    dossier_complet: bool = True
 
 
 def conditions_lavage_reunies(g: Gardes) -> bool:

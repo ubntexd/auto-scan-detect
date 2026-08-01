@@ -57,4 +57,4 @@ def test_la_garde_porte_exactement_six_conditions():
     casser ce test."""
     assert len(LES_SIX_CONDITIONS) == 6
     for condition in LES_SIX_CONDITIONS:
-        assert hasattr(Gardes(), condition)
+        assert hasattr(Gardes(horodatage=H), condition)
