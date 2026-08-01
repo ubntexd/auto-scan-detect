@@ -38,7 +38,7 @@ jobs:
           errors = []
           is_gardien = branch.startswith("gardien/")
 
-          reserved = [f for f in files if f.startswith(("contracts/", "fixtures/", ".github/"))]
+          reserved = [f for f in files if f.startswith(("contracts/", "fixtures/", ".github/", ".cursor/")) or f == "AGENTS.md"]
           if reserved and not is_gardien:
               errors.append(
                   "Fichiers réservés au gardien modifiés hors d'une branche "
