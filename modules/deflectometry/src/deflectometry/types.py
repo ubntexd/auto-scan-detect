@@ -74,6 +74,10 @@ class BumpZone:
         profondeur_estimee_mm: profondeur (ou hauteur) estimée, toujours >= 0.
         diametre_estime_mm: diamètre estimé (convention D = 6·sigma pour un
             profil gaussien).
+        est_creux: True si le défaut est un enfoncement (laplacien positif
+            au pic, surface creusée vers l'intérieur), False pour une
+            protubérance. ``profondeur_estimee_mm`` reste >= 0 dans les
+            deux cas.
         score: confiance dans [0, 1] (EXG-GEN-010). Vaut 0,5 exactement pour
             une bosse à la profondeur seuil ``profondeur_min_mm``.
         confirmee_par_deflectometrie: True si score >= seuil_confirmation.
@@ -84,5 +88,6 @@ class BumpZone:
     centre_px: tuple[float, float]
     profondeur_estimee_mm: float
     diametre_estime_mm: float
+    est_creux: bool
     score: float
     confirmee_par_deflectometrie: bool

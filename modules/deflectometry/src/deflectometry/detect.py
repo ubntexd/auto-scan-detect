@@ -119,6 +119,9 @@ def detect_bumps(
                 centre_px=centre,
                 profondeur_estimee_mm=profondeur,
                 diametre_estime_mm=diametre,
+                # Une bosse (protubérance, z > 0 vers la caméra) a un
+                # laplacien NÉGATIF au pic ; un creux, positif.
+                est_creux=bool(pic > 0.0),
                 score=score,
                 confirmee_par_deflectometrie=score >= config.seuil_confirmation,
             )

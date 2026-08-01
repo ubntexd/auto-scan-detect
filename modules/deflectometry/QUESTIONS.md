@@ -37,7 +37,16 @@ la reconstruction, à trancher côté spécification ou à caler sur banc :
    la bosse 20 mm/0,3 mm comme détectable et 10 mm/0,15 mm comme sous
    seuil).
 
-6. **Estimation de profondeur calibrée sur profil gaussien.** L'estimateur
+6. **Signe du défaut (`est_creux`, tour 2).** `BumpZone.est_creux` expose
+   le signe du défaut : True = enfoncement (laplacien positif au pic),
+   False = protubérance vers la caméra. `profondeur_estimee_mm` reste
+   toujours >= 0. Attention : le SIGNE physique dépend de la convention
+   d'axes panneau/caméra (le lancer de rayons exact donne un décalage
+   -2·d·s avec certaines conventions, cf. audit A8c) — l'amplitude et la
+   détection n'en dépendent pas, mais l'orientation réelle du signe devra
+   être confirmée à l'étalonnage TP-02 avant tout usage aval de ce champ.
+
+7. **Estimation de profondeur calibrée sur profil gaussien.** L'estimateur
    (intégrale du laplacien sur le lobe central, identité `-4·pi·h/e`)
    suppose un défaut à profil approximativement gaussien. Pour des formes
    très différentes (arêtes, plis), la profondeur reste un ordre de

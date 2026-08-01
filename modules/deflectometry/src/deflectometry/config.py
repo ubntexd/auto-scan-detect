@@ -7,7 +7,7 @@ en TP-02/TP-04 (cf. MISSION §2).
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 PERIODE_MOTIF_MAX_MM = 40.0  # EXG-ECL-020 : période du motif <= 40 mm
 

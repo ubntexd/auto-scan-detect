@@ -46,7 +46,14 @@ def unwrap_2d(phase: np.ndarray, axis: int) -> np.ndarray:
 def ajuste_plan(carte: np.ndarray, valide: np.ndarray, pas: int = 8) -> np.ndarray:
     """Ajuste un plan a + b·x + c·y aux moindres carrés sur les pixels
     valides (sous-échantillonnés d'un pas `pas`) et le renvoie évalué sur
-    toute la grille."""
+    toute la grille.
+
+    `pas` est un défaut purement NUMÉRIQUE (pas une grandeur géométrique) :
+    l'ajustement d'un plan (3 paramètres) sur ~H·W/64 points reste
+    massivement surdéterminé — pas=8 réduit d'un facteur 64 le coût du
+    lstsq à 4096×3072 (~200 k points au lieu de 12,6 M) sans effet mesurable
+    sur les coefficients, le plan étant une tendance grande échelle.
+    """
     h, w = carte.shape
     sub = carte[::pas, ::pas]
     vs = valide[::pas, ::pas]
