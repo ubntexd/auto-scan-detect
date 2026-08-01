@@ -1,0 +1,57 @@
+"""Énumérations alignées sur contracts/schemas/enums.schema.json (§2)."""
+
+from enum import Enum
+
+
+class EtatPortique(Enum):
+    """§20.1 — automate du portique (EXG-CYC-004)."""
+
+    OFFLINE = "OFFLINE"
+    STARTING = "STARTING"
+    SELF_TEST = "SELF_TEST"
+    READY = "READY"
+    VEHICLE_APPROACH = "VEHICLE_APPROACH"
+    POSITIONING = "POSITIONING"
+    POSITION_CHECK = "POSITION_CHECK"
+    STABILITY_CHECK = "STABILITY_CHECK"
+    SCANNING_SWEEP = "SCANNING_SWEEP"
+    SWEEP_PROCESSING = "SWEEP_PROCESSING"
+    SCANNING_TARGET = "SCANNING_TARGET"
+    SCAN_COMPLETE = "SCAN_COMPLETE"
+    BEFORE_PROCESSING = "BEFORE_PROCESSING"
+    WASH_AUTHORIZED = "WASH_AUTHORIZED"
+    REPOSITION = "REPOSITION"
+    RETRY = "RETRY"
+    DEGRADED = "DEGRADED"
+    MAINTENANCE = "MAINTENANCE"
+    FAULT = "FAULT"
+    EMERGENCY_STOP = "EMERGENCY_STOP"
+
+
+class EtatDossier(Enum):
+    """§20.1 + EXG-CYC-004 — automate du dossier, distinct du portique."""
+
+    OUVERT = "OUVERT"
+    AVANT_EN_COURS = "AVANT_EN_COURS"
+    WAITING_AFTER = "WAITING_AFTER"
+    AFTER_PROCESSING = "AFTER_PROCESSING"
+    COMPARING = "COMPARING"
+    REPORT_READY = "REPORT_READY"
+    CLOS_INCOMPLET = "CLOS_INCOMPLET"
+
+
+class PolitiqueDefaillance(Enum):
+    """§22.1 INSPECTION_FAILURE_POLICY."""
+
+    BLOCK = "BLOCK"
+    DEGRADED = "DEGRADED"
+    BYPASS = "BYPASS"
+
+
+class Verdict(Enum):
+    """contracts Verdict — sous-ensemble utilisé par l'orchestrateur."""
+
+    CONFORME = "CONFORME"
+    A_VERIFIER = "A_VERIFIER"
+    ANALYSE_IMPOSSIBLE = "ANALYSE_IMPOSSIBLE"
+    DOSSIER_INCOMPLET = "DOSSIER_INCOMPLET"
