@@ -1,0 +1,23 @@
+[project]
+name = "storage-integrity"
+version = "1.0.0"
+description = "AUTO-SCAN DETECT — chaînage d'empreintes et scellement des dossiers (EXG-TRC-003/004/005, EXG-INF-017, EXG-BDD-011/012)"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = [
+    "exigence(id): identifiant de l'exigence du CDC couverte par le test (ex. EXG-TRC-003)",
+]
