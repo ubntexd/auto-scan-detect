@@ -17,6 +17,10 @@ from .statuts import StatutVue
 
 #: Mesure émise par le contrôle « fichier corrompu » quand image=None.
 IMAGE_ABSENTE = "IMAGE_ABSENTE"
+#: Mesure émise quand l'image est de forme dégénérée (vide ou < 3×3).
+IMAGE_DEGENEREE = "IMAGE_DEGENEREE"
+#: Trace émise quand le sha ne peut pas être vérifié (annonce ou bytes absents).
+SHA_NON_VERIFIABLE = "sha_non_verifiable"
 
 
 def _normaliser(image: np.ndarray) -> np.ndarray:
