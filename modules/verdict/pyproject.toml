@@ -1,0 +1,23 @@
+[project]
+name = "verdict"
+version = "1.0.0"
+description = "AUTO-SCAN DETECT — production du verdict §29, table de décision pure versionnée (EXG-IA-041)"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = [
+    "exigence(id): identifiant de l'exigence du CDC couverte par le test (ex. EXG-IA-041)",
+]
