@@ -126,6 +126,38 @@ CAS = [
         "EXG-IA-016",
         "EXG-IA-015",
     ),
+    # ---- Arbitrage Q6 (tour 2) : CONTEXTE non corroborant ---------------
+    cas(
+        "q6-rasante-plus-contexte-reste-mono-plafonnee",
+        (
+            d(classe=C.RAYURE, score=0.9, dim=3.0, bbox=B0, modalite=M.RASANTE_GAUCHE),
+            d(classe=C.RAYURE, score=0.9, dim=3.0, bbox=B_RECOUVRE, modalite=M.CONTEXTE, gsd=1.45),
+        ),
+        lambda r: _seule(r).score_fusionne == pytest.approx(0.6)  # plafond mono
+        and _seule(r).statut is S.TO_REVIEW
+        and _seule(r).modalites == (M.CONTEXTE, M.RASANTE_GAUCHE)
+        and any("EXG-IA-015" in m for m in _seule(r).motifs),
+        "EXG-IA-015",
+        "EXG-IA-016",
+    ),
+    cas(
+        "q6-contexte-seul-mono-plafonnee",
+        (d(score=0.95, modalite=M.CONTEXTE, gsd=1.45),),
+        lambda r: _seule(r).score_fusionne == pytest.approx(0.6)
+        and _seule(r).modalites == (M.CONTEXTE,),
+        "EXG-IA-015",
+    ),
+    cas(
+        "q6-contexte-exclu-du-produit-de-corroboration",
+        (
+            d(score=0.6, bbox=B0),
+            d(score=0.5, bbox=B_RECOUVRE, modalite=M.RASANTE_GAUCHE),
+            d(score=0.9, bbox=B_RECOUVRE, modalite=M.CONTEXTE, gsd=1.45),
+        ),
+        lambda r: _seule(r).score_fusionne == pytest.approx(0.8)  # 1-(0.4*0.5), pas 0.98
+        and M.CONTEXTE in _seule(r).modalites,
+        "EXG-IA-016",
+    ),
     # ---- Règle 4 : EXG-IA-017, BOSSE sans déflectométrie ----------------
     cas(
         "r4-bosse-diffuse-seule-low-confidence",

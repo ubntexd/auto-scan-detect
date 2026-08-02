@@ -35,10 +35,15 @@ Choix d'interprétation pris pour la v1, à trancher côté gardien/contrat :
    jamais une anomalie (retirées AVANT la fusion) et les statuts 4–7 ne
    leur sont pas appliqués.
 
-6. **CONTEXTE compte comme modalité corroborante.** Rien dans §26.3
-   n'exclut la modalité CONTEXTE de la corroboration ; elle est traitée
-   comme les autres (hors confirmation BOSSE, réservée à STRUCTUREE_*).
-   À restreindre si le gardien en décide autrement.
+6. **CONTEXTE non corroborant — DÉCIDÉ (arbitrage gardien, tour 2).**
+   La modalité CONTEXTE (ultra grand-angle, GSD ≈ 1,45 mm/px, valeur
+   probante faible — le CDC la réserve à la vue d'ambiance) NE CORROBORE
+   PAS : une détection CONTEXTE peut exister dans la sortie et être
+   listée dans `modalites`, mais elle ne compte ni pour lever le plafond
+   mono (EXG-IA-015) ni dans le produit 1 − ∏(1 − sᵢ) (EXG-IA-016).
+   Exemple : RAYURE vue en RASANTE_GAUCHE + CONTEXTE = mono-modalité
+   plafonnée. Implémenté dans `fusion._score_fusionne`, prouvé par les
+   cas `q6-*` de la table.
 
 7. **`FusionConfig` sans valeurs par défaut.** Aucun seuil n'a de défaut :
    l'appelant fournit tout explicitement (prouvé par l'oracle à deux
@@ -49,3 +54,9 @@ Choix d'interprétation pris pour la v1, à trancher côté gardien/contrat :
    cite « RAYURE/ERAFLURE » alors qu'EXG-IA-018 ne parle que de rayure
    fine ; la fiche prime : les deux classes passent par
    `seuil_rayure_fine_mm`.
+
+9. **Bbox d'aire nulle refusée par contrat (constat auditeur 7).** Une
+   `Bbox` dégénérée (largeur ou hauteur ≤ 0, coordonnées non finies ou
+   inversées) lève `ValueError` à la construction — une détection sans
+   étendue spatiale n'est pas une détection valide, et l'IoU resterait
+   indéfini. Vérifié par `test_bbox_degeneree_leve_valueerror`.

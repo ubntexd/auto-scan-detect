@@ -7,6 +7,9 @@ Ordre des règles (fiche MISSION detect-fuse) :
   1. Groupement classe+face par recouvrement IoU ≥ config.iou_groupe.
   2. EXG-IA-015 : mono-modalité → score plafonné à config.plafond_mono.
   3. EXG-IA-016 : corroboration multi-modalités → score = 1 − ∏(1 − sᵢ).
+     Arbitrage gardien Q6 (tour 2) : la modalité CONTEXTE (ultra
+     grand-angle, valeur probante faible) NE CORROBORE PAS — listée dans
+     `modalites` mais exclue du plafond mono et du produit.
   4. EXG-IA-017 : BOSSE sans modalité STRUCTUREE_* → LOW_CONFIDENCE.
   5. EXG-IA-018 : RAYURE/ERAFLURE fine sans vue ciblée → LOW_CONFIDENCE.
   6. EXG-IA-022 / EXG-PHY-050 : dimension < table de détectabilité (§10)
@@ -78,42 +81,55 @@ def _score_fusionne(groupe: list[Detection], config: FusionConfig) -> tuple[floa
       * Par modalité m, on retient s_m = max des scores de cette modalité
         dans le groupe : plusieurs détections d'une MÊME modalité ne se
         corroborent pas entre elles (même source physique).
-      * Corroboration inter-modalités (probabilité qu'au moins une
-        modalité ait raison, indépendance supposée) :
+      * Arbitrage gardien Q6 (tour 2) : CONTEXTE (ultra grand-angle,
+        GSD ≈ 1,45 mm/px, vue d'ambiance) N'EST PAS PROBANTE — elle est
+        listée dans `modalites` mais ne compte ni pour lever le plafond
+        mono ni dans le produit. RASANTE + CONTEXTE reste mono-modalité.
+      * Corroboration entre modalités PROBANTES distinctes (probabilité
+        qu'au moins une ait raison, indépendance supposée) :
             score = 1 − ∏_m (1 − s_m)
         Le score croît avec chaque modalité corroborante et reste ≤ 1.
-      * Mono-modalité (une seule modalité distincte) : score = s_m,
-        plafonné à config.plafond_mono (EXG-IA-015).
+      * Une seule modalité probante (ou aucune : groupe purement
+        CONTEXTE) : score = s_m, plafonné à config.plafond_mono
+        (EXG-IA-015).
     """
     par_modalite: dict[Modalite, float] = {}
     for d in groupe:
         par_modalite[d.modalite] = max(par_modalite.get(d.modalite, 0.0), d.score)
 
-    motifs: list[str] = []
-    if len(par_modalite) == 1:
-        (modalite, s), = par_modalite.items()
-        if s > config.plafond_mono:
-            motifs.append(
-                f"EXG-IA-015: mono-modalité {modalite.value}, score {s:.4f} "
-                f"plafonné à {config.plafond_mono:.4f}"
-            )
-            s = config.plafond_mono
-        else:
-            motifs.append(f"EXG-IA-015: mono-modalité {modalite.value}, plafond applicable")
-        return s, motifs
+    probantes = {m: s for m, s in par_modalite.items() if m is not Modalite.CONTEXTE}
 
-    produit = 1.0
-    for s in par_modalite.values():
-        produit *= 1.0 - s
-    score = 1.0 - produit
-    # Garde numérique : le résultat est mathématiquement dans [0, 1].
-    score = min(max(score, 0.0), 1.0)
-    noms = ", ".join(sorted(m.value for m in par_modalite))
-    motifs.append(
-        f"EXG-IA-016: corroboration {len(par_modalite)} modalités ({noms}), "
-        "score = 1 − ∏(1 − sᵢ)"
-    )
-    return score, motifs
+    motifs: list[str] = []
+    if len(probantes) >= 2:
+        produit = 1.0
+        for s in probantes.values():
+            produit *= 1.0 - s
+        score = 1.0 - produit
+        # Garde numérique : le résultat est mathématiquement dans [0, 1].
+        score = min(max(score, 0.0), 1.0)
+        noms = ", ".join(sorted(m.value for m in probantes))
+        motifs.append(
+            f"EXG-IA-016: corroboration {len(probantes)} modalités probantes "
+            f"({noms}), score = 1 − ∏(1 − sᵢ) — CONTEXTE non corroborant "
+            "(arbitrage Q6)"
+        )
+        return score, motifs
+
+    if probantes:
+        (modalite, s), = probantes.items()
+    else:  # groupe purement CONTEXTE
+        modalite, s = Modalite.CONTEXTE, par_modalite[Modalite.CONTEXTE]
+    if s > config.plafond_mono:
+        motifs.append(
+            f"EXG-IA-015: mono-modalité probante {modalite.value}, score {s:.4f} "
+            f"plafonné à {config.plafond_mono:.4f} (CONTEXTE non corroborant, Q6)"
+        )
+        s = config.plafond_mono
+    else:
+        motifs.append(
+            f"EXG-IA-015: mono-modalité probante {modalite.value}, plafond applicable"
+        )
+    return s, motifs
 
 
 def _fusionner_groupe(groupe: list[Detection], config: FusionConfig) -> AnomalieFusionnee:
