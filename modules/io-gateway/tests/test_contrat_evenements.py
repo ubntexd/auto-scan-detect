@@ -71,6 +71,21 @@ def test_immobilite_infirmee_par_un_mouvement(fabrique_site_io):
 
 
 @pytest.mark.exigence("EXG-CAP-002")
+def test_immobilite_infirmee_par_re_entree_en_zone(fabrique_site_io):
+    # Ré-entrée en zone après l'arrêt (véhicule qui a bougé puis revient
+    # dans le faisceau) : VehicleInZone est un événement de MOUVEMENT.
+    io = fabrique_site_io(
+        [
+            (4_000, VehicleStopped(x_mm=60.0)),
+            (9_000, VehicleInZone()),
+        ]
+    )
+    io.advance_to(12_000)
+    evts = consommer(io)
+    assert not immobilite_confirmee(evts, t_arret_ms=4_000, t_ms=12_000)
+
+
+@pytest.mark.exigence("EXG-CAP-002")
 def test_immobilite_exige_un_arret_prealable():
     assert not immobilite_confirmee([], t_arret_ms=4_000, t_ms=12_000)
     with pytest.raises(ValueError):

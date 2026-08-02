@@ -80,7 +80,7 @@ class FakeSiteIO:
         )
         self._t_ms = 0
         self._defaut_barriere = False
-        self._fenetres_muettes: list[tuple[int, int]] = []
+        self._fenetres_muettes: list[tuple[int, "int | None"]] = []
         self._journal: list[EntreeJournal] = []
 
     # ------------------------------------------------------------------
@@ -212,10 +212,17 @@ class FakeSiteIO:
         incluse ; ``None`` = jusqu'à la fin du scénario) : les événements
         de la fenêtre ne sont PAS délivrés, mais journalisés comme
         supprimés. À déclarer avant la consommation de la fenêtre."""
+        if not isinstance(t_debut_ms, int) or isinstance(t_debut_ms, bool):
+            raise TypeError("t_debut_ms doit être un int")
+        if t_fin_ms is not None and (
+            not isinstance(t_fin_ms, int) or isinstance(t_fin_ms, bool)
+        ):
+            raise TypeError("t_fin_ms doit être un int ou None")
+        if t_debut_ms < 0:
+            raise ValueError(f"t_debut_ms doit être >= 0 (reçu {t_debut_ms})")
         if t_fin_ms is not None and t_fin_ms < t_debut_ms:
             raise ValueError("t_fin_ms doit être >= t_debut_ms")
-        borne_fin = t_fin_ms if t_fin_ms is not None else -1  # -1 = infini
-        self._fenetres_muettes.append((t_debut_ms, borne_fin))
+        self._fenetres_muettes.append((t_debut_ms, t_fin_ms))
         self._journal.append(
             EntreeJournal(
                 t_ms=self._t_ms,
@@ -227,7 +234,7 @@ class FakeSiteIO:
 
     def _est_muet(self, t_ms: int) -> bool:
         return any(
-            debut <= t_ms and (fin == -1 or t_ms <= fin)
+            debut <= t_ms and (fin is None or t_ms <= fin)
             for debut, fin in self._fenetres_muettes
         )
 

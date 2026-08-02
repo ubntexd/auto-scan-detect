@@ -68,6 +68,7 @@ def test_aucun_actionnement_direct_de_la_barriere(cls):
             )
 
 
+@pytest.mark.exigence("EXG-GEN-014")
 @pytest.mark.exigence("EXG-CAP-021")
 @pytest.mark.parametrize("cls", CLASSES_SOUS_TEST)
 def test_aucune_methode_evoquant_l_arret_d_urgence(cls):

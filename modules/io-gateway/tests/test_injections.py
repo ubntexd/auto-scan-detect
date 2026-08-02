@@ -78,6 +78,29 @@ def test_capteur_muet_fenetre_invalide(fabrique_site_io):
         io.injecter_capteur_muet(5_000, 4_000)
 
 
+def test_capteur_muet_fenetre_negative_refusee(fabrique_site_io):
+    # Garde anti-collision de sentinelle : (t_debut=-5, t_fin=-1) doit
+    # être REFUSÉ, pas interprété comme une fenêtre infinie.
+    io = fabrique_site_io([(0, VehicleApproaching())])
+    with pytest.raises(ValueError):
+        io.injecter_capteur_muet(-5, -1)
+    with pytest.raises(ValueError):
+        io.injecter_capteur_muet(-1)
+    io.advance_to(0)
+    # Aucune fenêtre enregistrée : l'événement est bien délivré.
+    assert [type(e) for e in consommer(io)] == [VehicleApproaching]
+
+
+def test_capteur_muet_bornes_type_checkees(fabrique_site_io):
+    io = fabrique_site_io([])
+    with pytest.raises(TypeError):
+        io.injecter_capteur_muet("0")
+    with pytest.raises(TypeError):
+        io.injecter_capteur_muet(0, "5000")
+    with pytest.raises(TypeError):
+        io.injecter_capteur_muet(True)
+
+
 def test_injections_journalisees_avec_parametres(fabrique_site_io):
     io = fabrique_site_io([])
     io.advance_to(1_000)
