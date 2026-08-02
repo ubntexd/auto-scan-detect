@@ -1,0 +1,44 @@
+# portique-sim — banc d'intégration N3 (composition root, vague 3).
+#
+# MÉCANISME D'IMPORT DES MODULES VOISINS (MISSION §5, statut spécial) :
+# portique-sim est le SEUL module autorisé à importer les API publiques des
+# sept modules acceptés (orchestrator, io_gateway, qc, deflectometry,
+# detect_fuse, registration, verdict). Aucun paquet n'est installé : pytest
+# ajoute au sys.path les répertoires src/ des voisins via la clé
+# `pythonpath` ci-dessous, par chemins RELATIFS au rootdir de pytest
+# (= modules/portique-sim/, l'emplacement de ce pyproject.toml). La suite
+# se lance donc depuis modules/portique-sim/ avec un simple `pytest`.
+# Aucun module voisin n'est modifié ni ré-empaqueté : lecture seule.
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "portique-sim"
+version = "1.0.0"
+description = "AUTO-SCAN DETECT — banc N3 : rejeu de passages complets simulés de bout en bout (composition root)"
+requires-python = ">=3.12"
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [
+    "src",
+    "../orchestrator/src",
+    "../io-gateway/src",
+    "../qc/src",
+    "../deflectometry/src",
+    "../detect-fuse/src",
+    "../registration/src",
+    "../verdict/src",
+]
+markers = [
+    "exigence(id): lie le test à une exigence du CDC (ex. EXG-GEN-007)",
+]
