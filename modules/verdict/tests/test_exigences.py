@@ -26,7 +26,7 @@ SRC = pathlib.Path(verdict.__file__).resolve().parent
 @pytest.mark.exigence("EXG-IA-041")
 def test_version_regles_exposee_par_le_module():
     """VERSION_REGLES est une constante du module, exposée publiquement."""
-    assert verdict.VERSION_REGLES == "1.0.0"
+    assert verdict.VERSION_REGLES == "1.1.0"
     assert isinstance(verdict.VERSION_REGLES, str)
 
 
@@ -97,20 +97,39 @@ def test_regle_1_prime_sur_tout_meme_anomalies_graves():
 
 
 # ---------------------------------------------------------------------------
-# EXG-QLT-011 — vues obligatoires invalides / dossier incomplet
+# EXG-QLT-011 — vues obligatoires invalides / dossier incomplet :
+# DOSSIER_INCOMPLET, et JAMAIS certifié (tour 2)
 # ---------------------------------------------------------------------------
 @pytest.mark.exigence("EXG-QLT-011")
 def test_vues_invalides_dossier_incomplet():
-    assert produire_verdict(entree(vues_obligatoires_valides=False)).verdict is Verdict.DOSSIER_INCOMPLET
-    assert produire_verdict(entree(dossier_complet=False)).verdict is Verdict.DOSSIER_INCOMPLET
+    for e in (entree(vues_obligatoires_valides=False), entree(dossier_complet=False)):
+        r = produire_verdict(e)
+        assert r.verdict is Verdict.DOSSIER_INCOMPLET
+        assert r.certifie is False  # volet « ni certifié » (tour 2, point 1)
+
+
+@pytest.mark.exigence("EXG-QLT-011")
+def test_analyse_impossible_jamais_certifiee():
+    """Arbitrage gardien tour 2 : certifier une analyse impossible n'a pas
+    de sens — certifie=False aussi pour ANALYSE_IMPOSSIBLE."""
+    for e in (entree(donnees_suffisantes=False), entree(faces={})):
+        r = produire_verdict(e)
+        assert r.verdict is Verdict.ANALYSE_IMPOSSIBLE
+        assert r.certifie is False
 
 
 # ---------------------------------------------------------------------------
-# EXG-IA-025 — anomalies incertaines → revue humaine (A_VERIFIER)
+# EXG-IA-025 — anomalies incertaines ou non triées → revue humaine
+# (A_VERIFIER) ; DETECTED/CONFIRMED inclus depuis l'arbitrage tour 2 (Q3)
 # ---------------------------------------------------------------------------
 @pytest.mark.exigence("EXG-IA-025")
-def test_to_review_et_low_confidence_a_verifier():
-    for statut in (StatutAnomalie.TO_REVIEW, StatutAnomalie.LOW_CONFIDENCE):
+def test_statuts_incertains_ou_non_tries_a_verifier():
+    for statut in (
+        StatutAnomalie.TO_REVIEW,
+        StatutAnomalie.LOW_CONFIDENCE,
+        StatutAnomalie.DETECTED,
+        StatutAnomalie.CONFIRMED,
+    ):
         r = produire_verdict(entree(anomalies=(ano(statut),)))
         assert r.verdict is Verdict.A_VERIFIER
         assert r.revue_humaine_requise is True

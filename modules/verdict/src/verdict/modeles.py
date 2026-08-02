@@ -22,12 +22,26 @@ from .enums import (
 
 @dataclass(frozen=True)
 class Anomalie:
-    """Anomalie telle que fournie par l'amont (detect-fuse / comparaison)."""
+    """Anomalie telle que fournie par l'amont (detect-fuse / comparaison).
+
+    `confiance` doit être un nombre dans [0, 1] : toute valeur NaN ou hors
+    bornes est une violation du contrat d'appel et lève ValueError
+    (jamais de silence — tour 2, point 3).
+    """
 
     classe: ClasseAnomalie
     statut: StatutAnomalie
     face: FaceVehicule
     confiance: float
+
+    def __post_init__(self) -> None:
+        # NaN échoue toute comparaison : le test ci-dessous le rejette
+        # au même titre que les valeurs hors [0, 1].
+        if not (0.0 <= self.confiance <= 1.0):
+            raise ValueError(
+                "Anomalie.confiance doit être dans [0, 1] (NaN interdit) ; "
+                f"reçu : {self.confiance!r} — violation du contrat d'appel."
+            )
 
 
 @dataclass(frozen=True)
