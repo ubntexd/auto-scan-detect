@@ -88,6 +88,14 @@ def test_chaque_zone_appariee_au_plus_une_fois():
 
 
 @pytest.mark.exigence("EXG-IA-034")
+def test_config_obligatoire_aucun_seuil_par_defaut_silencieux():
+    """Arbitrage gardien : la config versionnée est toujours explicite."""
+    zones_apres = _zones_apres_depuis(ZONES_AVANT)
+    with pytest.raises(TypeError):
+        comparer_zones(ZONES_AVANT, zones_apres, TRANSFORMATION_VRAIE)
+
+
+@pytest.mark.exigence("EXG-IA-034")
 def test_transformation_absente_toutes_orphelines_sans_exception():
     """Face NON_COMPARABLE (transformation None) → aucun appariement."""
     zones_apres = _zones_apres_depuis(ZONES_AVANT)

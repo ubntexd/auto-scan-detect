@@ -14,14 +14,18 @@ Choix d'interprétation à trancher côté spécification (TP-03/TP-04) :
    normalisation ci-dessus (0,5 ⇔ résidu RMS = 5 px ≈ 1,6 mm au GSD
    balayage).
 
-3. **Signature de `comparer_zones`.** La MISSION donne 3 arguments mais
-   référence `config.seuil_appariement_mm` : la config est ajoutée en
-   4ᵉ paramètre optionnel (défaut `RecalageConfig()`).
+3. **Signature de `comparer_zones` — DÉCIDÉ (arbitrage gardien, tour
+   2).** La MISSION donne 3 arguments mais référence
+   `config.seuil_appariement_mm` : la config est ajoutée en 4ᵉ paramètre
+   **obligatoire, sans valeur par défaut** — la config versionnée est
+   toujours passée explicitement, aucun seuil par défaut silencieux
+   (cohérent avec le reste du projet). Verrouillé par test.
 
-4. **Unité des centres de zones.** Centres exprimés en pixels (repère
-   image), distance d'appariement convertie en mm via `mm_par_px`
-   (défaut 0,31 mm/px, GSD balayage CDC §10). Si les zones amont
-   arrivent déjà en mm dans R0, poser `mm_par_px = 1.0`.
+4. **Unité des centres de zones — DÉCIDÉ (même arbitrage).** Centres
+   exprimés en pixels (repère image), distance d'appariement convertie
+   en mm via `mm_par_px` de la config explicite (défaut de champ
+   0,31 mm/px, GSD balayage CDC §10). Si les zones amont arrivent déjà
+   en mm dans R0, poser `mm_par_px = 1.0` dans la config versionnée.
 
 5. **Entrées de recalage réduites aux points appariés.** EXG-IA-030
    cite pose, contours, points caractéristiques et segments ; la v1

@@ -172,7 +172,7 @@ def comparer_zones(
     zones_avant: list[Zone] | tuple[Zone, ...],
     zones_apres: list[Zone] | tuple[Zone, ...],
     transformation: TransformationSimilitude | None,
-    config: RecalageConfig | None = None,
+    config: RecalageConfig,
 ) -> AppariementZones:
     """Apparie les zones fonctionnelles avant/après — jamais au pixel.
 
@@ -182,9 +182,9 @@ def comparer_zones(
     par distance croissante, chaque zone utilisée au plus une fois).
     Les zones sans vis-à-vis sont orphelines. ``transformation`` absente
     (face NON_COMPARABLE) → toutes les zones sont orphelines, sans
-    exception.
+    exception. La ``config`` versionnée est OBLIGATOIRE : aucun seuil
+    par défaut silencieux (arbitrage gardien, QUESTIONS.md pts 3/4).
     """
-    config = config if config is not None else RecalageConfig()
     ids_avant = tuple(z.identifiant for z in zones_avant)
     ids_apres = tuple(z.identifiant for z in zones_apres)
 
