@@ -1,0 +1,23 @@
+[project]
+name = "report"
+version = "1.0.0"
+description = "AUTO-SCAN DETECT — génération des rapports de passage JSON / ZIP / PDF (§3.1) avec mentions obligatoires (EXG-TRC-010)"
+requires-python = ">=3.11"
+dependencies = ["reportlab>=4"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = [
+    "exigence(id): identifiant de l'exigence du CDC couverte par le test (ex. EXG-TRC-010)",
+]
