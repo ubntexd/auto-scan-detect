@@ -75,6 +75,23 @@ def test_double_interruption_puis_reprises_octets_identiques(
     assert b"".join(morceaux) == source
 
 
+@pytest.mark.exigence("EXG-DEV-054")
+def test_injection_interruption_hors_bornes_rejetee(image_capturee):
+    """R1 : une coupure à un offset ≥ taille du fichier ne se
+    déclencherait jamais (injection one-shot consommée sans effet) —
+    elle est rejetée explicitement au lieu d'être silencieuse."""
+    device, image_id, source = image_capturee
+    for hors_bornes in (len(source), len(source) + 1, -1):
+        with pytest.raises(ValueError):
+            device.injecter_interruption_pull(image_id, hors_bornes)
+    # les bornes valides restent acceptées : 0 et taille - 1
+    device.injecter_interruption_pull(image_id, len(source) - 1)
+    with pytest.raises(PullInterrompu) as excinfo:
+        assembler(device.pull(image_id))
+    assert excinfo.value.offset == len(source) - 1
+    assert assembler(device.pull(image_id)) == source[len(source) - 1 :]
+
+
 @pytest.mark.exigence("EXG-INF-018")
 def test_pull_rejouable_avant_confirmation(image_capturee):
     device, image_id, source = image_capturee

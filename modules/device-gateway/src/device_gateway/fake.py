@@ -365,8 +365,13 @@ class FakeCaptureDevice:
         image = self._exiger_image(
             image_id, commande="injecter_interruption_pull"
         )
-        if not 0 <= apres_octets <= len(image.donnees):
-            raise ValueError("apres_octets hors du fichier")
+        if not 0 <= apres_octets < len(image.donnees):
+            raise ValueError(
+                f"apres_octets doit être dans [0, {len(image.donnees)}[ : "
+                f"une coupure à {apres_octets} octets sur un fichier de "
+                f"{len(image.donnees)} octets ne se déclencherait jamais "
+                "(l'injection one-shot serait consommée sans effet)"
+            )
         image.interruption_a = apres_octets
         self._noter(
             CategorieJournal.INJECTION,
